@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบศิษย์เก่า - เข้าสู่ระบบ / สมัครสมาชิก</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .header-title {
+            text-align: center;
+            font-size: 22px;
+            color: #1f4e79;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* ปุ่มสลับหน้า ล็อกอิน / สมัครสมาชิก */
+        .tab-menu {
+            display: flex;
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            font-size: 15px;
+            font-weight: bold;
+            color: #6c757d;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #1f4e79;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* ฟอร์ม */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: #333;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #1f4e79;
+            box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.15);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #1f4e79;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #153554;
+        }
+
+        /* ซ่อน/แสดงฟอร์ม */
+        .form-box {
+            display: none;
+        }
+
+        .form-box.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header-title">ระบบฐานข้อมูลศิษย์เก่า</div>
+
+    <!-- ปุ่มสลับแท็บ -->
+    <div class="tab-menu">
+        <button id="btn-login-tab" class="tab-btn active" onclick="switchTab('login')">เข้าสู่ระบบ</button>
+        <button id="btn-register-tab" class="tab-btn" onclick="switchTab('register')">สมัครสมาชิก</button>
+    </div>
+
+    <!-- 1. ฟอร์มเข้าสู่ระบบ -->
+    <form id="login-form" class="form-box active" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="login-student-id">รหัสนักศึกษา</label>
+          <input type="text" id="login-student-id" placeholder="เช่น u681101194000" required>
+         </div>
+        <div class="form-group">
+            <label for="login-dob">วัน/เดือน/ปีเกิด</label>
+            <input type="date" id="login-dob" required>
+        </div>
+        <button type="submit" class="btn-submit">เข้าสู่ระบบ</button>
+    </form>
+
+    <!-- 2. ฟอร์มสมัครสมาชิก -->
+    <form id="register-form" class="form-box" onsubmit="handleRegister(event)">
+        <div class="form-group">
+            <label for="reg-student-id">รหัสนักศึกษา</label>
+            <input type="text" id="reg-student-id" placeholder="เช่น u681101194000" required>
+        </div>
+        <div class="form-group">
+            <label for="reg-dob">วัน/เดือน/ปีเกิด</label>
+            <input type="date" id="reg-dob" required>
+        </div>
+        <div class="form-group">
+            <label for="reg-email">อีเมล (Email)</label>
+            <input type="email" id="reg-email" placeholder="example@mail.com" required>
+        </div>
+        <button type="submit" class="btn-submit" style="background: #28a745;">สมัครสมาชิก</button>
+    </form>
+</div>
+
+<script>
+    // สลับแท็บระหว่าง เข้าสู่ระบบ กับ สมัครสมาชิก
+    function switchTab(tab) {
+        document.getElementById('login-form').classList.remove('active');
+        document.getElementById('register-form').classList.remove('active');
+        document.getElementById('btn-login-tab').classList.remove('active');
+        document.getElementById('btn-register-tab').classList.remove('active');
+
+        if (tab === 'login') {
+            document.getElementById('login-form').classList.add('active');
+            document.getElementById('btn-login-tab').classList.add('active');
+        } else {
+            document.getElementById('register-form').classList.add('active');
+            document.getElementById('btn-register-tab').classList.add('active');
+        }
+    }
+
+    // ฟังก์ชันสมัครสมาชิก
+    function handleRegister(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('reg-student-id').value;
+        alert('สมัครสมาชิกสำเร็จเรียบร้อย!\nรหัสนักศึกษา: ' + studentId);
+        switchTab('login');
+    }
+
+    // ฟังก์ชันเข้าสู่ระบบ (เปลี่ยนหน้าไปยัง index.html)
+    function handleLogin(e) {
+        e.preventDefault();
+        const studentId = document.getElementById('login-student-id').value;
+        
+        // บันทึกรหัสนักศึกษาไว้ชั่วคราว
+        localStorage.setItem('currentStudentId', studentId);
+        
+        alert('เข้าสู่ระบบสำเร็จ!\nยินดีต้อนรับ: ' + studentId);
+        
+        // ส่งไปยังหน้าหลัก index.html
+        window.location.href = 'index.html';
+    }
+</script>
+
+</body>
+</html>
