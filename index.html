@@ -1,761 +1,133 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบสารสนเทศและบริหารจัดการศิษย์เก่า มหาวิทยาลัยสวนดุสิต Alumni</title>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; margin: 0; padding: 0; }
-        body { background-color: #f4f7f6; color: #333; line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; }
-        
-        /* Header & Navigation */
-        .navbar { 
-            background: linear-gradient(135deg, #1f4e79, #153554); 
-            color: white; 
-            padding: 12px 35px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1); 
-            position: sticky; top: 0; z-index: 100;
-        }
-        .brand-box { display: flex; align-items: center; gap: 12px; }
-        .brand-logo { height: 45px; width: auto; filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.2)); }
-        .navbar h1 { font-size: 19px; font-weight: 600; letter-spacing: 0.5px; }
-        
-        .user-info { display: flex; align-items: center; gap: 12px; }
-        .user-badge { 
-            background: rgba(255, 255, 255, 0.15); 
-            padding: 7px 15px; 
-            border-radius: 20px; 
-            font-size: 13px; 
-            font-weight: 500; 
-            cursor: pointer;
-            transition: all 0.25s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        .user-badge:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
-        .btn-logout { background: #e74c3c; color: white; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; transition: all 0.2s ease; }
-        .btn-logout:hover { background: #c0392b; }
-
-        /* Container & Layout */
-        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; flex: 1; }
-        
-        /* Welcome Card Banner */
-        .welcome-card { 
-            background: linear-gradient(to right, #ffffff, #f4f8fc); 
-            padding: 28px 30px; 
-            border-radius: 14px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.04); 
-            border-left: 6px solid #1f4e79; 
-            margin-bottom: 25px; 
-            position: relative;
-            overflow: hidden;
-        }
-        .welcome-card-bg-logo {
-            position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
-            width: 130px; height: auto; opacity: 0.08; pointer-events: none;
-        }
-        .welcome-card h2 { color: #1f4e79; font-size: 22px; margin-bottom: 6px; }
-        .welcome-card p { color: #555; font-size: 14px; }
-        
-        /* Main Grid Menu (6 Menu Options) */
-        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin-bottom: 30px; }
-        .menu-card { 
-            background: white; 
-            padding: 20px 15px; 
-            border-radius: 12px; 
-            text-align: center; 
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03); 
-            border: 1px solid #eef2f5; 
-            transition: all 0.25s ease; 
-            cursor: pointer; 
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        .menu-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(31, 78, 121, 0.12); border-color: #1f4e79; }
-        .menu-icon { font-size: 28px; margin-bottom: 8px; }
-        .menu-card h3 { color: #1f4e79; font-size: 15px; margin-bottom: 4px; font-weight: 600; }
-        .menu-card p { color: #7f8c8d; font-size: 12px; }
-
-        /* Stats Grid */
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 30px; }
-        .stat-card {
-            background: white; padding: 18px 22px; border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03); border: 1px solid #eef2f5;
-            display: flex; align-items: center; gap: 16px;
-        }
-        .stat-icon {
-            width: 48px; height: 48px; border-radius: 10px; background: #eef5fc;
-            color: #1f4e79; display: flex; align-items: center; justify-content: center; font-size: 22px;
-        }
-        .stat-info h4 { font-size: 12px; color: #7f8c8d; font-weight: 500; }
-        .stat-info .number { font-size: 20px; color: #1f4e79; font-weight: 700; }
-
-        /* Sections Layout */
-        .dashboard-sections { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px; }
-        @media (max-width: 768px) { .dashboard-sections { grid-template-columns: 1fr; } }
-
-        .content-block {
-            background: white; padding: 22px; border-radius: 14px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.03); border: 1px solid #eef2f5;
-        }
-        .block-header { font-size: 16px; font-weight: 700; color: #1f4e79; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #f0f4f8; display: flex; justify-content: space-between; align-items: center; }
-        
-        .news-item { padding: 10px 0; border-bottom: 1px solid #f4f7f6; display: flex; flex-direction: column; gap: 3px; }
-        .news-item:last-child { border-bottom: none; }
-        .news-title { font-size: 14px; font-weight: 600; color: #333; text-decoration: none; cursor: pointer; transition: 0.2s; }
-        .news-title:hover { color: #1f4e79; }
-        .news-date { font-size: 11px; color: #95a5a6; }
-
-        .contact-box { background: #f8fbfd; padding: 15px; border-radius: 10px; border: 1px dashed #d0dfed; font-size: 13px; color: #555; }
-        .contact-box p { margin-bottom: 6px; }
-
-        /* Profile Management Form Panel */
-        .profile-panel { 
-            display: none; background: white; padding: 30px; border-radius: 16px; 
-            box-shadow: 0 10px 28px rgba(0,0,0,0.08); margin-bottom: 30px; animation: fadeIn 0.3s ease-out;
-        }
-
-        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eef2f5; padding-bottom: 12px; }
-        .panel-header h2 { color: #1f4e79; font-size: 18px; font-weight: 600; }
-
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #444; }
-        .form-group input, .form-group select, .form-group textarea { 
-            width: 100%; padding: 10px 12px; border: 1px solid #dcdfe6; border-radius: 8px; font-size: 13.5px; outline: none; transition: 0.2s; background-color: #fafafa;
-        }
-        .form-group input:read-only { background-color: #eef2f5; color: #7f8c8d; cursor: not-allowed; }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1f4e79; background-color: #fff; box-shadow: 0 0 0 3px rgba(31, 78, 121, 0.1); }
-
-        .section-title { grid-column: span 2; font-weight: 700; color: #1f4e79; margin-top: 10px; border-bottom: 1px solid #eef2f5; padding-bottom: 6px; font-size: 14px; }
-
-        .btn-group { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; grid-column: span 2; }
-        .btn-save { background: #27ae60; color: white; border: none; padding: 10px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; transition: 0.2s; }
-        .btn-close { background: #95a5a6; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; transition: 0.2s; }
-        .btn-save:hover { background: #219150; }
-        .btn-close:hover { background: #7f8c8d; }
-
-        /* Modal Overlay System */
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(4px); z-index: 999;
-            justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease;
-        }
-        .modal-overlay.active { display: flex; opacity: 1; }
-
-        .modal-box {
-            background: white; width: 90%; max-width: 650px; border-radius: 16px; overflow: hidden;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.2); transform: scale(0.92); transition: transform 0.3s ease;
-            max-height: 85vh; display: flex; flex-direction: column;
-        }
-        .modal-overlay.active .modal-box { transform: scale(1); }
-
-        .modal-header {
-            background: linear-gradient(135deg, #1f4e79, #153554); color: white;
-            padding: 15px 22px; display: flex; justify-content: space-between; align-items: center;
-        }
-        .modal-header h3 { font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
-        .modal-header-logo { height: 24px; width: auto; }
-        .close-btn-x { background: transparent; border: none; color: white; font-size: 18px; cursor: pointer; transition: 0.2s; }
-        .close-btn-x:hover { opacity: 0.7; }
-
-        .modal-body { padding: 22px; overflow-y: auto; }
-
-        /* Digital Alumni Card */
-        .digital-card {
-            background: linear-gradient(135deg, #15385b, #0d233a); color: white; border-radius: 16px;
-            padding: 22px 24px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); position: relative; overflow: hidden; text-align: left;
-        }
-        .card-bg-logo { position: absolute; top: -20px; right: -20px; width: 170px; height: auto; opacity: 0.12; pointer-events: none; }
-        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .card-brand { display: flex; align-items: center; gap: 8px; }
-        .card-logo { height: 26px; width: auto; }
-        .card-top h4 { font-size: 13.5px; font-weight: 600; opacity: 0.95; }
-        .card-badge { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 10.5px; font-weight: 600; letter-spacing: 1px; }
-
-        .card-main { display: flex; gap: 16px; align-items: center; }
-        .card-avatar-box { 
-            width: 62px; height: 62px; border-radius: 50%; background: #fff; color: #1f4e79; 
-            display: flex; align-items: center; justify-content: center; font-size: 30px; 
-            border: 3px solid rgba(255,255,255,0.9); flex-shrink: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.15); overflow: hidden;
-        }
-        .card-avatar-box img { width: 100%; height: 100%; object-fit: cover; }
-        .card-details h3 { font-size: 17px; font-weight: 700; margin-bottom: 3px; color: #fff; }
-        .card-details p { font-size: 11.5px; opacity: 0.85; line-height: 1.4; }
-
-        .card-bottom { margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.15); display: flex; justify-content: space-between; align-items: flex-end; }
-        .status-badge { font-size: 11.5px; font-weight: 600; color: #2ecc71; }
-        .qr-placeholder { background: white; padding: 4px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; }
-        .qr-placeholder img { width: 50px; height: 50px; }
-        .qr-placeholder span { font-size: 8.5px; color: #333; margin-top: 1px; }
-
-        .info-list { text-align: left; background: #f8fbfd; padding: 16px 18px; border-radius: 12px; margin-top: 18px; margin-bottom: 18px; border: 1px solid #eef2f5; }
-        .info-item { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; }
-        .info-item:last-child { margin-bottom: 0; }
-        .info-label { color: #666; font-weight: 500; }
-        .info-value { color: #1f4e79; font-weight: 600; text-align: right; }
-
-        /* Directory & Privilege Items */
-        .directory-item { display: flex; align-items: center; justify-content: space-between; padding: 12px; border: 1px solid #eef2f5; border-radius: 10px; margin-bottom: 10px; }
-        .privilege-card { background: #fdfefe; border: 1px solid #e1e8ed; border-left: 4px solid #f39c12; padding: 14px; border-radius: 10px; margin-bottom: 12px; }
-
-        .job-item { background: #fff; border: 1px solid #eef2f5; padding: 16px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-        .job-title { color: #1f4e79; font-size: 15px; font-weight: 700; }
-        .btn-apply { background: #1f4e79; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-
-        .footer { background: #153554; color: #a0b2c6; text-align: center; padding: 18px; font-size: 12.5px; margin-top: auto; display: flex; justify-content: center; align-items: center; gap: 8px; }
-        .footer-logo { height: 20px; width: auto; opacity: 0.7; }
-    </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ระบบฐานข้อมูลศิษย์เก่า</title>
+<link rel="stylesheet" href="https://unpkg.com/lucide-static@latest/font/lucide.css">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- แถบ Nav Bar -->
-    <nav class="navbar">
-        <div class="brand-box">
-            <img src="sdu-logo.png" alt="ตรามหาวิทยาลัยสวนดุสิต" class="brand-logo">
-            <h1>ระบบสารสนเทศและบริหารจัดการศิษย์เก่า มหาวิทยาลัยสวนดุสิต</h1>
-        </div>
-        <div class="user-info">
-            <div class="user-badge" onclick="showProfileCard()" title="คลิกเพื่อดูโปรไฟล์">
-                <span>👤</span>
-                <span id="display-user">ผู้ใช้งาน: ศิษย์เก่าสวนดุสิต</span>
-            </div>
-            <button class="btn-logout" onclick="logout()">ออกจากระบบ</button>
-        </div>
-    </nav>
+<!-- ============================= LOGIN ============================= -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="login-seal"><i data-lucide="graduation-cap"></i></div>
+    <h1>ระบบฐานข้อมูลศิษย์เก่า</h1>
+    <p class="login-sub">มหาวิทยาลัยสวนดุสิต — ศูนย์บริการศิษย์เก่าสัมพันธ์</p>
 
-    <div class="container">
-        <!-- แบนเนอร์การ์ดต้อนรับ -->
-        <div class="welcome-card">
-            <img src="sdu-logo.png" alt="SDU BG Logo" class="welcome-card-bg-logo">
-            <h2>ยินดีต้อนรับสู่ระบบบริหารจัดการข้อมูลศิษย์เก่า สวนดุสิต</h2>
-            <p>ร่วมเป็นส่วนหนึ่งในการขับเคลื่อนเครือข่ายศิษย์เก่า อัปเดตข้อมูลการทำงาน เพื่อรับสิทธิประโยชน์และข่าวสารจากมหาวิทยาลัย</p>
-        </div>
+    <div id="loginError" class="login-error hidden"></div>
 
-        <!-- เมนูหลัก 6 เมนู -->
-        <div class="menu-grid">
-            <div class="menu-card" onclick="openProfilePanel()">
-                <div class="menu-icon">📝</div>
-                <h3>ข้อมูลส่วนตัว</h3>
-                <p>ปรับปรุงประวัติการศึกษาและการทำงาน</p>
-            </div>
-            <div class="menu-card" onclick="openModal('survey-modal')">
-                <div class="menu-icon">📊</div>
-                <h3>สำรวจการมีงานทำ</h3>
-                <p>บันทึกข้อมูลอาชีพเพื่อการประกันคุณภาพ</p>
-            </div>
-            <div class="menu-card" onclick="openModal('directory-modal')">
-                <div class="menu-icon">🔍</div>
-                <h3>เครือข่ายศิษย์เก่า</h3>
-                <p>ค้นหาเพื่อนร่วมรุ่น คณะ และสายอาชีพ</p>
-            </div>
-            <div class="menu-card" onclick="openModal('job-modal')">
-                <div class="menu-icon">💼</div>
-                <h3>ประกาศสมัครงาน</h3>
-                <p>โอกาสทางอาชีพจากองค์กรและรุ่นพี่</p>
-            </div>
-            <div class="menu-card" onclick="openModal('privilege-modal')">
-                <div class="menu-icon">🎁</div>
-                <h3>สิทธิประโยชน์ศิษย์เก่า</h3>
-                <p>สิทธิพิเศษ ห้องสมุด คอร์สเรียน และโรงแรม</p>
-            </div>
-            <div class="menu-card" onclick="showProfileCard()">
-                <div class="menu-icon">🪪</div>
-                <h3>บัตรศิษย์เก่าดิจิทัล</h3>
-                <p>บัตรประจำตัวศิษย์เก่ารูปแบบออนไลน์</p>
-            </div>
-        </div>
-
-        <!-- ฟอร์มจัดการข้อมูลส่วนตัว -->
-        <div id="profile-panel" class="profile-panel">
-            <div class="panel-header">
-                <h2>⚙️ การจัดการและอัปเดตข้อมูลส่วนตัวศิษย์เก่า</h2>
-                <button class="btn-close" onclick="closeProfilePanel()">ปิดหน้าต่าง</button>
-            </div>
-            
-            <form id="profile-form" onsubmit="saveProfile(event)">
-                <div class="form-grid">
-                    <div class="section-title">1. ข้อมูลการศึกษา มหาวิทยาลัยสวนดุสิต</div>
-                    <div class="form-group">
-                        <label>รหัสนักศึกษา / รหัสศิษย์เก่า</label>
-                        <input type="text" id="student-id-input" class="form-control" readonly style="background-color: #e9ecef;">
-                    </div>
-                    <div class="form-group">
-                        <label>ชื่อ - นามสกุล (ภาษาไทย)</label>
-                        <input type="text" id="full_name" value="นายสมศักดิ์ สวนดุสิต" placeholder="ระบุชื่อและนามสกุล" required>
-                    </div>
-                    <div class="form-group">
-                        <label>ระดับการศึกษา</label>
-                        <select id="degree_level">
-                            <option value="ปริญญาตรี" selected>ปริญญาตรี</option>
-                            <option value="ปริญญาโท">ปริญญาโท</option>
-                            <option value="ปริญญาเอก">ปริญญาเอก</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>คณะ / โรงเรียน</label>
-                        <select id="faculty_name">
-                            <option value="วิทยาศาสตร์และเทคโนโลยี" selected>คณะวิทยาศาสตร์และเทคโนโลยี</option>
-                            <option value="วิทยาการจัดการ">คณะวิทยาการจัดการ</option>
-                            <option value="มนุษยศาสตร์และสังคมศาสตร์">คณะมนุษยศาสตร์และสังคมศาสตร์</option>
-                            <option value="โรงเรียนการท่องเที่ยวและการบริการ">โรงเรียนการท่องเที่ยวและการบริการ</option>
-                            <option value="โรงเรียนการเรือน">โรงเรียนการเรือน</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>หลักสูตร / สาขาวิชา</label>
-                        <select id="course_id" required>
-                            <option value="วิทยาการคอมพิวเตอร์" selected>วิทยาการคอมพิวเตอร์</option>
-                            <option value="เทคโนโลยีสารสนเทศ">เทคโนโลยีสารสนเทศ</option>
-                            <option value="วิทยาการข้อมูลและปัญญาประดิษฐ์">วิทยาการข้อมูลและปัญญาประดิษฐ์</option>
-                            <option value="อุตสาหกรรมบริการและธุรกิจการท่องเที่ยว">อุตสาหกรรมบริการและธุรกิจการท่องเที่ยว</option>
-                            <option value="เทคโนโลยีการประกอบอาหารและการประกอบการ">เทคโนโลยีการประกอบอาหารและการประกอบการ</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>ปีที่เข้าศึกษา - ปีที่สำเร็จการศึกษา</label>
-                        <input type="text" id="graduation_year" value="2564 - 2568" placeholder="เช่น 2564 - 2568">
-                    </div>
-
-                    <div class="section-title">2. ข้อมูลการทำงานและสถานะอาชีพปัจจุบัน</div>
-                    <div class="form-group">
-                        <label>สถานะการทำงานปัจจุบัน</label>
-                        <select id="work_status">
-                            <option value="ทำงานแล้ว (ตรงสายวิชาที่เรียน)" selected>ทำงานแล้ว (ตรงสายวิชาที่เรียน)</option>
-                            <option value="ทำงานแล้ว (ไม่ตรงสายวิชาที่เรียน)">ทำงานแล้ว (ไม่ตรงสายวิชาที่เรียน)</option>
-                            <option value="ประกอบธุรกิจส่วนตัว / อิสระ (Freelance)">ประกอบธุรกิจส่วนตัว / อิสระ (Freelance)</option>
-                            <option value="กำลังศึกษาต่อ">กำลังศึกษาต่อ</option>
-                            <option value="ว่างงาน / กำลังหางาน">ว่างงาน / กำลังหางาน</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>ตำแหน่งงานปัจจุบัน</label>
-                        <input type="text" id="job_title" value="Systems Analyst" placeholder="เช่น Systems Analyst / Software Engineer">
-                    </div>
-                    <div class="form-group">
-                        <label>ชื่อบริษัท / หน่วยงาน</label>
-                        <input type="text" id="company_name" value="บริษัท บิ๊กดาต้า ซิสเต็มส์ จำกัด" placeholder="ระบุชื่อสถานที่ทำงาน">
-                    </div>
-                    <div class="form-group">
-                        <label>ฐานเงินเดือนปัจจุบันโดยประมาณ</label>
-                        <select id="salary_range">
-                            <option value="ต่ำกว่า 15,000 บาท">ต่ำกว่า 15,000 บาท</option>
-                            <option value="15,001 - 25,000 บาท">15,001 - 25,000 บาท</option>
-                            <option value="25,001 - 40,000 บาท" selected>25,001 - 40,000 บาท</option>
-                            <option value="40,001 - 65,000 บาท">40,001 - 65,000 บาท</option>
-                            <option value="มากกว่า 65,000 บาท">มากกว่า 65,000 บาท</option>
-                        </select>
-                    </div>
-
-                    <div class="section-title">3. ช่องทางการติดต่อและที่อยู่ปัจจุบัน</div>
-                    <div class="form-group">
-                        <label>เบอร์โทรศัพท์ติดต่อ</label>
-                        <input type="tel" id="phone_number" value="081-234-5678" placeholder="เช่น 081-234-5678">
-                    </div>
-                    <div class="form-group">
-                        <label>อีเมลติดต่อ (Personal / Business Email)</label>
-                        <input type="email" id="personal_email" value="somsak.sdu@gmail.com" placeholder="example@gmail.com">
-                    </div>
-                    <div class="form-group" style="grid-column: span 2;">
-                        <label>โซเชียลมีเดีย (LinkedIn / Facebook / Line ID)</label>
-                        <input type="text" id="social_link" value="linkedin.com/in/somsak-sdu" placeholder="ระบุ URL โปรไฟล์ หรือ Line ID">
-                    </div>
-
-                    <div class="btn-group">
-                        <button type="button" class="btn-close" onclick="closeProfilePanel()">ยกเลิก</button>
-                        <button type="submit" class="btn-save">💾 บันทึกข้อมูลส่วนตัว</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-
-        <!-- สรุปสถิติภาพรวม -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <div class="stat-icon">🎓</div>
-                <div class="stat-info">
-                    <h4>ศิษย์เก่าในระบบสารสนเทศ</h4>
-                    <div class="number">12,450 คน</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">💼</div>
-                <div class="stat-info">
-                    <h4>อัตราการมีงานทำรวม</h4>
-                    <div class="number">94.2 %</div>
-                </div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon">📢</div>
-                <div class="stat-info">
-                    <h4>ตำแหน่งงานรองรับศิษย์เก่า</h4>
-                    <div class="number">28 อัตรา</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ข่าวกิจกรรมและศูนย์ช่วยเหลือ -->
-        <div class="dashboard-sections">
-            <div class="content-block">
-                <div class="block-header">
-                    <span>📰 ประชาสัมพันธ์ & ข่าวกิจกรรมล่าสุด</span>
-                    <button style="border:none; background:none; color:#1f4e79; font-size:12px; cursor:pointer;" onclick="openModal('news-modal')">ดูทั้งหมด ▸</button>
-                </div>
-                <div class="news-item">
-                    <span onclick="openModal('news-modal')" class="news-title">ขอเชิญเข้าร่วมงานเสวนา "เส้นทางอาชีพสาย IT และปัญญาประดิษฐ์ในยุคดิจิทัล"</span>
-                    <span class="news-date">20 สิงหาคม 2569</span>
-                </div>
-                <div class="news-item">
-                    <span onclick="openModal('news-modal')" class="news-title">เปิดรับสมัครโครงการ คืนถิ่นสวนดุสิต และมอบรางวัลศิษย์เก่าดีเด่น ประจำปี 2569</span>
-                    <span class="news-date">15 สิงหาคม 2569</span>
-                </div>
-                <div class="news-item">
-                    <span onclick="openModal('news-modal')" class="news-title">สวนดุสิตเปิดตัวคอร์สเรียนต่อยกระดับทักษะ (Reskill/Upskill) ลดค่าธรรมเนียมพิเศษสำหรับศิษย์เก่า</span>
-                    <span class="news-date">1 สิงหาคม 2569</span>
-                </div>
-            </div>
-
-            <div class="content-block">
-                <div class="block-header">ศูนย์บริการศิษย์เก่าสัมพันธ์</div>
-                <div class="contact-box">
-                    <p><strong>สำนักงานบริการและสัมพันธ์ศิษย์เก่า สวนดุสิต</strong></p>
-                    <p>📧 อีเมล: alumni@g.suandusit.ac.th</p>
-                    <p>📞 โทรศัพท์: 02-244-5000 ต่อ 5100</p>
-                    <p>📍 อาคาร 2 ชั้น 3 มหาวิทยาลัยสวนดุสิต</p>
-                </div>
-            </div>
-        </div>
+    <div class="role-tabs" id="roleTabs">
+      <button class="role-tab active" data-role="alumni">ศิษย์เก่า</button>
+      <button class="role-tab" data-role="admin">Admin</button>
+      <button class="role-tab" data-role="executive">ผู้บริหาร</button>
     </div>
 
-    <!-- Modals ทั้งหมด -->
-
-    <!-- 1. Modal ป๊อปอัพข่าวสาร -->
-    <div id="news-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'news-modal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 📰 ข่าวประชาสัมพันธ์และกิจกรรม</h3>
-                <button class="close-btn-x" onclick="closeModal('news-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <div class="news-item" style="padding: 10px 0;">
-                    <h4 style="color:#1f4e79; font-size:15px;">พิธีมอบประกาศนียบัตร และเชิดชูเกียรติศิษย์เก่า ประจำปี 2569</h4>
-                    <p style="font-size:13px; color:#555; margin: 4px 0;">ขอเรียนเชิญผู้สำเร็จการศึกษาเข้าร่วมพิธีมอบประกาศนียบัตร ณ อาคารรักเพชร มหาวิทยาลัยสวนดุสิต</p>
-                    <span class="news-date">📅 กำหนดการจัดงาน: 29 สิงหาคม 2569</span>
-                </div>
-                <div class="news-item" style="padding: 10px 0;">
-                    <h4 style="color:#1f4e79; font-size:15px;">โครงการ Credit Bank สวนดุสิต เชื่อมโยงการเรียนรู้ตลอดชีวิต</h4>
-                    <p style="font-size:13px; color:#555; margin: 4px 0;">มุ่งสร้างระบบนิเวศการเรียนรู้ดิจิทัล ศิษย์เก่าสามารถนำประสบการณ์ทำงานมาเทียบโอนหน่วยกิตได้</p>
-                    <span class="news-date">📅 ประกาศเมื่อ: 22 มิถุนายน 2569</span>
-                </div>
-            </div>
-        </div>
+    <div class="field">
+      <label>รหัสนักศึกษา / ชื่อผู้ใช้งาน</label>
+      <div class="input-wrap"><i data-lucide="user"></i><input id="loginId" type="text" placeholder="เช่น 63123456" /></div>
+    </div>
+    <div class="field">
+      <label>รหัสผ่าน</label>
+      <div class="input-wrap"><i data-lucide="lock"></i><input id="loginPw" type="password" placeholder="รหัสผ่าน" /></div>
     </div>
 
-    <!-- 2. Modal แบบสำรวจการมีงานทำ -->
-    <div id="survey-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'survey-modal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 📊 แบบสำรวจภาวะการมีงานทำของศิษย์เก่า</h3>
-                <button class="close-btn-x" onclick="closeModal('survey-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <p style="font-size:13px; color:#666; margin-bottom:15px;">ข้อมูลของท่านมีความสำคัญอย่างยิ่งในการนำไปปรับปรุงหลักสูตรและจัดทำรายงานเสนออาจารย์ผู้รับผิดชอบหลักสูตร</p>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>ระยะเวลาในการเริ่มทำงานหลังสำเร็จการศึกษา</label>
-                    <select><option>ได้งานทำก่อนสำเร็จการศึกษา</option><option>1 - 3 เดือน</option><option>3 - 6 เดือน</option><option>มากกว่า 6 เดือน</option></select>
-                </div>
-                <div class="form-group" style="margin-bottom:12px;">
-                    <label>ความพึงพอใจต่อหลักสูตรในการนำไปใช้นำปฏิบัติงาน</label>
-                    <select><option>มากที่สุด (5)</option><option>มาก (4)</option><option>ปานกลาง (3)</option></select>
-                </div>
-                <button class="btn-save" style="width:100%; margin-top:10px;" onclick="alert('บันทึกข้อมูลแบบสำรวจเรียบร้อยแล้ว ขอบคุณสำหรับข้อมูลครับ'); closeModal('survey-modal');">ส่งแบบสำรวจ</button>
-            </div>
-        </div>
+    <button class="btn btn-primary" onclick="app.login()">เข้าสู่ระบบ <i data-lucide="arrow-right" style="width:15px;height:15px"></i></button>
+
+    <div class="login-links">
+      <button onclick="app.openModal('forgotModal')">ลืมรหัสผ่าน?</button>
+      <button onclick="app.openModal('registerModal')">สมัครสมาชิก / เปิดใช้งานบัญชี</button>
     </div>
 
-    <!-- 3. Modal เครือข่ายศิษย์เก่า -->
-    <div id="directory-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'directory-modal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 🔍 ค้นหาเครือข่ายศิษย์เก่าสวนดุสิต</h3>
-                <button class="close-btn-x" onclick="closeModal('directory-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <input type="text" placeholder="ค้นหาด้วย ชื่อ, สาขาวิชา, หรือบริษัท..." style="width:100%; padding:10px; border:1px solid #ddd; border-radius:8px; margin-bottom:15px;">
-                <div class="directory-item">
-                    <div>
-                        <strong style="color:#1f4e79;">สมชาย สายชล</strong> (ปีที่จบ: 2565)<br>
-                        <span style="font-size:12px; color:#666;">สาขา วิทยาการคอมพิวเตอร์ | Lead Developer @ Tech Corp</span>
-                    </div>
-                    <button class="btn-apply" onclick="alert('ส่งคำขอเชื่อมโยงเครือข่ายเรียบร้อย')">ทักทาย</button>
-                </div>
-                <div class="directory-item">
-                    <div>
-                        <strong style="color:#1f4e79;">กนกวรรณ รัตนอุบล</strong> (ปีที่จบ: 2566)<br>
-                        <span style="font-size:12px; color:#666;">สาขา เทคโนโลยีสารสนเทศ | Data Analyst @ Bank Group</span>
-                    </div>
-                    <button class="btn-apply" onclick="alert('ส่งคำขอเชื่อมโยงเครือข่ายเรียบร้อย')">ทักทาย</button>
-                </div>
-            </div>
-        </div>
+    <div class="login-demo">
+      บัญชีสาธิต — ศิษย์เก่า: <b>63123456</b> / <b>1234</b> ·
+      Admin: <b>admin</b> / <b>admin</b> ·
+      ผู้บริหาร: <b>exec</b> / <b>exec</b>
     </div>
-
-    <!-- 4. Modal ประกาศสมัครงาน -->
-    <div id="job-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'job-modal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 💼 ตำแหน่งงานสำหรับศิษย์เก่า</h3>
-                <button class="close-btn-x" onclick="closeModal('job-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <div class="job-item">
-                    <div>
-                        <div class="job-title">Senior Full Stack Developer</div>
-                        <div style="font-size:12px; color:#555;">บริษัท เทคโนโลยีสารสนเทศ จำกัด</div>
-                        <div style="font-size:11px; color:#888;">💰 45,000 - 70,000 บาท</div>
-                    </div>
-                    <button class="btn-apply" onclick="alert('ส่งประวัติของคุณเรียบร้อยแล้ว')">สมัครงาน</button>
-                </div>
-                <div class="job-item">
-                    <div>
-                        <div class="job-title">Data Architect / Database Administrator</div>
-                        <div style="font-size:12px; color:#555;">กลุ่มบริษัท นวัตกรรมดิจิทัล</div>
-                        <div style="font-size:11px; color:#888;">💰 40,000 - 60,000 บาท</div>
-                    </div>
-                    <button class="btn-apply" onclick="alert('ส่งประวัติของคุณเรียบร้อยแล้ว')">สมัครงาน</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 5. Modal สิทธิประโยชน์ศิษย์เก่า -->
-    <div id="privilege-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'privilege-modal')">
-        <div class="modal-box">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 🎁 สิทธิประโยชน์เฉพาะศิษย์เก่า</h3>
-                <button class="close-btn-x" onclick="closeModal('privilege-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <div class="privilege-card">
-                    <h4 style="color:#1f4e79; font-size:14px; font-weight:700;">📚 บริการสำนักวิทยบริการและเทคโนโลยีสารสนเทศ</h4>
-                    <p style="font-size:12px; color:#555;">เข้าใช้บริการห้องสมุด ยืม-คืน หนังสือ และสืบค้นฐานข้อมูลวิจัยออนไลน์ฟรีตลอดปี</p>
-                </div>
-                <div class="privilege-card">
-                    <h4 style="color:#1f4e79; font-size:14px; font-weight:700;">🏨 ส่วนลดที่พักโรงแรมสวนดุสิต เพลส</h4>
-                    <p style="font-size:12px; color:#555;">รับส่วนลดพิเศษ 15-20% เมื่อสำรองห้องพักหรือใช้บริการห้องจัดเลี้ยง</p>
-                </div>
-                <div class="privilege-card">
-                    <h4 style="color:#1f4e79; font-size:14px; font-weight:700;">🎓 ส่วนลดหลักสูตรอบรมระยะสั้น Reskill / Upskill</h4>
-                    <p style="font-size:12px; color:#555;">ส่วนลดค่าลงทะเบียน 10% สำหรับคอร์สพัฒนาทักษะเฉพาะทางทุกคณะ</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 6. Modal บัตรศิษย์เก่าดิจิทัล -->
-    <div id="profile-card-modal" class="modal-overlay" onclick="closeModalOnOuter(event, 'profile-card-modal')">
-        <div class="profile-card-modal">
-            <div class="modal-header">
-                <h3><img src="sdu-logo.png" class="modal-header-logo" alt="logo"> 🪪 บัตรประจำตัวศิษย์เก่าดิจิทัล</h3>
-                <button class="close-btn-x" onclick="closeModal('profile-card-modal')">✖</button>
-            </div>
-            <div class="modal-body">
-                <div class="digital-card">
-                    <img src="sdu-logo.png" alt="SDU Watermark" class="card-bg-logo">
-                    <div class="card-top">
-                        <div class="card-brand">
-                            <img src="sdu-logo.png" alt="Logo" class="card-logo">
-                            <h4>SUAN DUSIT UNIVERSITY</h4>
-                        </div>
-                        <span class="card-badge">ALUMNI</span>
-                    </div>
-                    <div class="card-main">
-                        <div class="card-avatar-box">👤</div>
-                        <div class="card-details">
-                            <h3 id="card-name-display">นายสมศักดิ์ สวนดุสิต</h3>
-                            <p id="card-faculty-display">คณะวิทยาศาสตร์และเทคโนโลยี</p>
-                            <p id="card-course-display">สาขาวิชาวิทยาการคอมพิวเตอร์</p>
-                            <p>รหัส: <span id="card-student-id">64110113400</span></p>
-                        </div>
-                    </div>
-                    <div class="card-bottom">
-                        <span class="status-badge">● สถานะ: ศิษย์เก่าในระบบ</span>
-                        <div class="qr-placeholder">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SDU-ALUMNI-64110113400" alt="QR Code">
-                            <span>สแกนตรวจสอบ</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="info-list">
-                    <div class="info-item">
-                        <span class="info-label">ตำแหน่งปัจจุบัน:</span>
-                        <span class="info-value" id="card-job-display">Systems Analyst</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">สถานที่ทำงาน:</span>
-                        <span class="info-value" id="card-company-display">บริษัท บิ๊กดาต้า ซิสเต็มส์ จำกัด</span>
-                    </div>
-                    <div class="info-item">
-                        <span class="info-label">อีเมลติดต่อ:</span>
-                        <span class="info-value" id="card-email-display">somsak.sdu@gmail.com</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <img src="sdu-logo.png" alt="SDU Footer Logo" class="footer-logo">
-        <span>© 2026 มหาวิทยาลัยสวนดุสิต Suan Dusit University. All Rights Reserved.</span>
-    </footer>
-
-    <!-- JavaScript Control System -->
-    <script>
-        function openModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.add('active');
-            }
-        }
-
-        function closeModal(modalId) {
-            const modal = document.getElementById(modalId);
-            if (modal) {
-                modal.classList.remove('active');
-            }
-        }
-
-        function closeModalOnOuter(event, modalId) {
-            if (event.target.classList.contains('modal-overlay')) {
-                closeModal(modalId);
-            }
-        }
-
-        function openProfilePanel() {
-            const panel = document.getElementById('profile-panel');
-            panel.style.display = 'block';
-            panel.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function closeProfilePanel() {
-            const panel = document.getElementById('profile-panel');
-            panel.style.display = 'none';
-        }
-
-        function showProfileCard() {
-            openModal('profile-card-modal');
-        }
-
-        function saveProfile(e) {
-            e.preventDefault();
-            const fullName = document.getElementById('full_name').value;
-            const faculty = document.getElementById('faculty_name').value;
-            const course = document.getElementById('course_id').value;
-            const job = document.getElementById('job_title').value;
-            const company = document.getElementById('company_name').value;
-            const email = document.getElementById('personal_email').value;
-
-            // Update Header Display
-            document.getElementById('display-user').innerText = 'ผู้ใช้งาน: ' + fullName;
-
-            // Update Card Modal Display
-            document.getElementById('card-name-display').innerText = fullName;
-            document.getElementById('card-faculty-display').innerText = faculty;
-            document.getElementById('card-course-display').innerText = 'สาขาวิชา' + course;
-            document.getElementById('card-job-display').innerText = job || '-';
-            document.getElementById('card-company-display').innerText = company || '-';
-            document.getElementById('card-email-display').innerText = email || '-';
-
-            alert('บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว!');
-            closeProfilePanel();
-        }
-
-        function logout() {
-            if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
-                alert('ออกจากระบบเรียบร้อยแล้ว');
-            }
-        }
-        
-    </script>
-</body>
-</html>
-
-<!-- ช่องกรอกรหัสนักศึกษาในฟอร์ม -->
-<div class="form-group">
-    <label for="student-id-input">รหัสนักศึกษา / รหัสศิษย์เก่า</label>
-    <input type="text" id="student-id-input" placeholder="กำลังโหลดข้อมูล..." readonly style="background-color: #e9ecef; cursor: not-allowed;">
+  </div>
 </div>
 
-    <!-- JavaScript สำหรับจัดการการเข้า/ออกจากระบบ -->
-    <script>
-        // เมื่อเปิดหน้าเว็บ ดึงรหัสนักศึกษาที่บันทึกไว้มาแสดง
-        window.onload = function() {
-            const currentStudent = localStorage.getItem('currentStudentId');
-            if (currentStudent) {
-                document.getElementById('display-user').innerText = 'ผู้ใช้งาน: ' + currentStudent;
-            }
-        };
+<!-- ============================= APP SHELL ============================= -->
+<div id="appView">
+  <div class="overlay" id="sidebarOverlay" onclick="app.closeMobileSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-seal"><i data-lucide="graduation-cap"></i></div>
+      <div class="sidebar-brand-text">
+        <p class="sidebar-brand-title">ระบบฐานข้อมูลศิษย์เก่า</p>
+        <p class="sidebar-brand-sub">มหาวิทยาลัยสวนดุสิต</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+    <div class="sidebar-foot">
+      <button onclick="app.logout()"><i data-lucide="log-out" style="width:15px;height:15px"></i> ออกจากระบบ</button>
+    </div>
+  </aside>
 
-        // ฟังก์ชันออกจากระบบ
-        function logout() {
-            if (confirm('คุณต้องการออกจากระบบใช่หรือไม่?')) {
-                // เคลียร์ข้อมูลที่เก็บไว้
-                localStorage.clear();
-                sessionStorage.clear();
+  <div class="main-col">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;flex:1;min-width:0">
+        <button class="hamburger" onclick="app.openMobileSidebar()"><i data-lucide="menu"></i></button>
+        <div class="topbar-search"><i data-lucide="search"></i><input placeholder="ค้นหาศิษย์เก่า ข่าวสาร หรือกิจกรรม" /></div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn"><i data-lucide="bell"></i><span class="dot"></span></button>
+        <div class="profile-chip">
+          <div class="avatar" id="topAvatar">ก</div>
+          <div>
+            <p class="profile-name" id="topName">—</p>
+            <p class="profile-role" id="topRole">—</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="pageContent"></div>
+  </div>
+</div>
 
-                // เด้งกลับไปยังหน้า login.html
-                window.location.href = 'login.html';
-            }
-        }
-    </script>
+<!-- ============================= MODALS ============================= -->
+<div class="modal-backdrop" id="forgotModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>ลืมรหัสผ่าน</h3><button class="modal-close" onclick="app.closeModal('forgotModal')"><i data-lucide="x"></i></button></div>
+    <div class="field"><label>อีเมลที่ลงทะเบียนไว้</label><div class="input-wrap"><i data-lucide="mail"></i><input id="forgotEmail" type="text" placeholder="name@example.com" /></div></div>
+    <p style="font-size:12.5px;color:var(--muted);margin:0 0 4px">ระบบจะส่งลิงก์สำหรับตั้งรหัสผ่านใหม่ไปยังอีเมลนี้</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="app.closeModal('forgotModal')">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" onclick="app.submitForgot()">ส่งลิงก์รีเซ็ตรหัสผ่าน</button>
+    </div>
+  </div>
+</div>
 
-    <script>
-    // ดึงค่ามาลงช่องทันทีที่หน้าเว็บโหลดเสร็จ
-    window.addEventListener('DOMContentLoaded', function() {
-        // ดึงค่าที่เก็บไว้
-        const savedStudentId = localStorage.getItem('currentStudentId');
-        
-        // ค้นหาช่อง input
-        const targetInput = document.getElementById('student-id-input');
-        
-        if (savedStudentId && targetInput) {
-            targetInput.value = savedStudentId;
-        } else {
-            console.log('ไม่พบข้อมูลรหัสนักศึกษาใน localStorage');
-        }
-    });
-</script>
+<div class="modal-backdrop" id="registerModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>สมัครสมาชิกศิษย์เก่าใหม่</h3><button class="modal-close" onclick="app.closeModal('registerModal')"><i data-lucide="x"></i></button></div>
+    <div class="grid grid-2">
+      <div class="field"><label>ชื่อ</label><div class="input-wrap"><input id="regFirst" placeholder="ชื่อ" /></div></div>
+      <div class="field"><label>นามสกุล</label><div class="input-wrap"><input id="regLast" placeholder="นามสกุล" /></div></div>
+      <div class="field"><label>รหัสนักศึกษา</label><div class="input-wrap"><input id="regStudentId" placeholder="รหัสนักศึกษา" /></div></div>
+      <div class="field"><label>ปีที่จบ (พ.ศ.)</label><div class="input-wrap"><input id="regGradYear" placeholder="2567" /></div></div>
+      <div class="field"><label>อีเมล</label><div class="input-wrap"><input id="regEmail" placeholder="name@example.com" /></div></div>
+      <div class="field"><label>เบอร์โทร</label><div class="input-wrap"><input id="regPhone" placeholder="08xxxxxxxx" /></div></div>
+      <div class="field" style="grid-column:span 2"><label>หลักสูตร</label><select id="regMajor" class="input-wrap" style="width:100%"></select></div>
+      <div class="field"><label>ตั้งรหัสผ่าน</label><div class="input-wrap"><input id="regPw" type="password" placeholder="รหัสผ่าน" /></div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline btn-sm" onclick="app.closeModal('registerModal')">ยกเลิก</button>
+      <button class="btn btn-primary btn-sm" onclick="app.submitRegister()">ส่งคำขอเปิดใช้งานบัญชี</button>
+    </div>
+  </div>
+</div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        // ดึงค่ารหัสนักศึกษาที่เก็บบันทึกไว้ตอน Login
-        const savedStudentId = localStorage.getItem('currentStudentId');
+<div class="modal-backdrop" id="genericModal">
+  <div class="modal-box" id="genericModalBox">
+    <div class="modal-head"><h3 id="genericModalTitle"></h3><button class="modal-close" onclick="app.closeModal('genericModal')"><i data-lucide="x"></i></button></div>
+    <div id="genericModalBody"></div>
+  </div>
+</div>
 
-        if (savedStudentId) {
-            // 1. อัปเดตลงในบัตรศิษย์เก่าดิจิทัล
-            const cardStudentId = document.getElementById('card-student-id');
-            if (cardStudentId) {
-                cardStudentId.innerText = savedStudentId;
-            }
-
-            // 2. อัปเดตลงในช่อง Input ฟอร์มข้อมูลการศึกษา (ถ้ามี)
-            const inputStudentId = document.getElementById('student-id-input');
-            if (inputStudentId) {
-                inputStudentId.value = savedStudentId;
-            }
-        }
-    });
-</script>
+<script src="script.js"></script>
 </body>
 </html>
